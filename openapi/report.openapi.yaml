@@ -32,6 +32,10 @@ paths:
           description: Sin permisos
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
   /api/v1/reports/requests-by-status:
@@ -51,10 +55,16 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RequestsByStatusResponse'
+        '401':
+          description: No autenticado
         '403':
           description: Sin permisos
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
   /api/v1/reports/top-procedure-types:
@@ -74,10 +84,16 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ProcedureTypeReportResponse'
+        '401':
+          description: No autenticado
         '403':
           description: Sin permisos
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
 components:
@@ -166,3 +182,14 @@ components:
         - EN_TERRENO
         - RESUELTO
         - RECHAZADO
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
