@@ -3,6 +3,9 @@ openapi: 3.0.3
 info:
   title: BarrioDigital Catalog API
   version: 1.0.0
+  description: |
+    Version 1 routes use /api/v1. Authentication and authorization are enforced
+    by the external BFF/gateway; this API is internal.
 
 servers:
   - url: http://localhost:8082
@@ -13,8 +16,6 @@ paths:
 
     get:
       summary: Listar tipos de trámite
-      security:
-        - bearerAuth: []
 
       responses:
         '200':
@@ -25,15 +26,15 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ProcedureType'
-        '401':
-          description: No autenticado
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
     post:
       summary: Crear tipo de trámite
-      security:
-        - bearerAuth: []
 
       requestBody:
         required: true
@@ -51,20 +52,22 @@ paths:
                 $ref: '#/components/schemas/ProcedureType'
         '400':
           description: Solicitud inválida
-        '401':
-          description: No autenticado
-        '403':
-          description: Sin permisos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
   /api/v1/procedure-types/{id}:
 
     get:
       summary: Obtener tipo de trámite
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -81,13 +84,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProcedureType'
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
           description: Tipo de trámite no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
     put:
       summary: Actualizar tipo de trámite
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -113,20 +130,28 @@ paths:
                 $ref: '#/components/schemas/ProcedureType'
         '400':
           description: Solicitud inválida
-        '403':
-          description: Sin permisos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
           description: Tipo de trámite no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '500':
           description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
   /api/v1/procedure-types/{id}/availability:
 
     get:
       summary: Consultar disponibilidad de cupo
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -143,16 +168,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AvailabilityResponse'
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
           description: Tipo de trámite no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
   /api/v1/procedure-types/{id}/quota:
 
     patch:
       summary: Actualizar cupo disponible
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -178,24 +217,37 @@ paths:
                 $ref: '#/components/schemas/ProcedureType'
         '400':
           description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
           description: Tipo de trámite no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '409':
-          description: Cupo no disponible
+          description: El cupo disponible supera el cupo diario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
 
 components:
-
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
 
   schemas:
 
     CreateProcedureType:
       type: object
+      description: El cupo disponible inicial se establece igual al cupo diario.
       required:
         - name
         - description
@@ -215,6 +267,7 @@ components:
 
     UpdateProcedureType:
       type: object
+      description: Al actualizar se reinicia el cupo disponible al nuevo cupo diario.
       required:
         - name
         - description
@@ -243,6 +296,14 @@ components:
 
     ProcedureType:
       type: object
+      required:
+        - id
+        - name
+        - description
+        - dailyQuota
+        - availableQuota
+        - requirements
+        - active
       properties:
         id:
           type: string
@@ -264,6 +325,11 @@ components:
 
     AvailabilityResponse:
       type: object
+      required:
+        - procedureTypeId
+        - dailyQuota
+        - availableQuota
+        - available
       properties:
         procedureTypeId:
           type: string
@@ -274,3 +340,15 @@ components:
           type: integer
         available:
           type: boolean
+          description: True cuando el tipo está activo y conserva cupos disponibles.
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
