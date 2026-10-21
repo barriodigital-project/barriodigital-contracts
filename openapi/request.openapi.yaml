@@ -3,6 +3,9 @@ openapi: 3.0.3
 info:
   title: BarrioDigital Requests API
   version: 1.0.0
+  description: |
+    Internal API. JWT authentication and role authorization are performed by
+    the BFF. The BFF supplies X-Citizen-Id on citizen-specific operations.
 
 servers:
   - url: http://localhost:8081
@@ -13,8 +16,13 @@ paths:
 
     post:
       summary: Crear trámite
-      security:
-        - bearerAuth: []
+      parameters:
+        - name: X-Citizen-Id
+          in: header
+          required: true
+          description: Subject del JWT validado por el BFF.
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -30,15 +38,17 @@ paths:
                 $ref: '#/components/schemas/Request'
         '400':
           description: Solicitud inválida
-        '401':
-          description: No autenticado
+        '404':
+          description: Tipo de trámite no encontrado
+        '409':
+          description: Sin cupos disponibles
+        '503':
+          description: Catalog no disponible
         '500':
           description: Error interno
 
     get:
       summary: Listar trámites
-      security:
-        - bearerAuth: []
       parameters:
         - name: status
           in: query
@@ -62,10 +72,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Request'
-        '401':
-          description: No autenticado
-        '403':
-          description: Sin permisos
         '500':
           description: Error interno
 
@@ -74,8 +80,13 @@ paths:
 
     get:
       summary: Obtener mis trámites
-      security:
-        - bearerAuth: []
+      parameters:
+        - name: X-Citizen-Id
+          in: header
+          required: true
+          description: Subject del JWT validado por el BFF.
+          schema:
+            type: string
 
       responses:
         '200':
@@ -86,8 +97,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Request'
-        '401':
-          description: No autenticado
+        '400':
+          description: Falta el identificador del ciudadano
         '500':
           description: Error interno
 
@@ -96,8 +107,6 @@ paths:
 
     get:
       summary: Obtener trámite
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -114,10 +123,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Request'
-        '401':
-          description: No autenticado
-        '403':
-          description: Sin permisos
         '404':
           description: Trámite no encontrado
         '500':
@@ -128,8 +133,6 @@ paths:
 
     patch:
       summary: Cambiar estado de trámite
-      security:
-        - bearerAuth: []
 
       parameters:
         - name: id
@@ -155,10 +158,6 @@ paths:
                 $ref: '#/components/schemas/Request'
         '400':
           description: Solicitud inválida
-        '401':
-          description: No autenticado
-        '403':
-          description: Sin permisos
         '404':
           description: Trámite no encontrado
         '409':
@@ -169,16 +168,11 @@ paths:
 
 components:
 
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
   schemas:
 
     CreateRequest:
       type: object
+      description: La solicitud se crea siempre con estado INGRESADO.
       required:
         - procedureTypeId
         - description
@@ -189,8 +183,10 @@ components:
           format: uuid
         description:
           type: string
+          maxLength: 2000
         address:
           type: string
+          maxLength: 500
 
     UpdateRequestStatus:
       type: object
@@ -202,6 +198,10 @@ components:
 
     RequestStatus:
       type: string
+      description: |
+        Transiciones permitidas: INGRESADO a ADMITIDO o RECHAZADO; ADMITIDO a
+        EN_GESTION o RECHAZADO; EN_GESTION a EN_TERRENO, RESUELTO o RECHAZADO;
+        EN_TERRENO a EN_GESTION o RESUELTO. RESUELTO y RECHAZADO son terminales.
       enum:
         - INGRESADO
         - ADMITIDO
@@ -212,6 +212,16 @@ components:
 
     Request:
       type: object
+      required:
+        - id
+        - trackingCode
+        - procedureTypeId
+        - citizenId
+        - description
+        - address
+        - status
+        - createdAt
+        - updatedAt
       properties:
         id:
           type: string
