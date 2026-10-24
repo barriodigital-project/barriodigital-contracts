@@ -49,7 +49,7 @@ barriodigital-contracts/
 ### Requests
 
 ```text
-openapi/requests.openapi.yaml
+openapi/request.openapi.yaml
 ```
 
 Servicio:
