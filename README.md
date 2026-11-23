@@ -1,230 +1,30 @@
 # barriodigital-contracts
 
-Repositorio central de contratos de integración de la plataforma **BarrioDigital**.
-
-## Enfoque
-
-```text
-Contract First
-```
-
-Los contratos son definidos antes de implementar los microservicios.
-
-## Tecnologías
-
-### REST
-
-```text
-OpenAPI
-```
-
-### Mensajería
-
-```text
-AsyncAPI
-```
-
-## Estructura
-
-```text
-barriodigital-contracts/
-│
-├── README.md
-│
-├── openapi/
-│   ├── requests.openapi.yaml
-│   ├── catalog.openapi.yaml
-│   ├── crews.openapi.yaml
-│   ├── audit.openapi.yaml
-│   ├── report.openapi.yaml
-│   └── bff.openapi.yaml
-│
-└── asyncapi/
-    ├── rabbitmq.asyncapi.yaml
-    └── kafka.asyncapi.yaml
-```
+Repositorio de contratos REST para los componentes que permanecen activos en
+BarrioDigital. Las rutas de la versión inicial usan el prefijo `/api/v1`.
 
 ## OpenAPI
 
-### Requests
+| Archivo | Servicio |
+|---|---|
+| `openapi/request.openapi.yaml` | `ms-barriodigital-requests` |
+| `openapi/catalog.openapi.yaml` | `ms-barriodigital-catalog` |
+| `openapi/crews.openapi.yaml` | `ms-barriodigital-crews` |
+| `openapi/report.openapi.yaml` | `ms-barriodigital-report` |
+| `openapi/bff.openapi.yaml` | `ms-barriodigital-bff` |
 
-```text
-openapi/request.openapi.yaml
-```
+El BFF valida JWT y roles; las APIs de dominio son internas y deben estar
+protegidas por la red de despliegue. Los cambios de contrato se revisan junto
+con la implementación y sus pruebas.
 
-Servicio:
+## Integraciones no activas
 
-```text
-ms-barriodigital-requests
-```
-
-### Catalog
-
-```text
-openapi/catalog.openapi.yaml
-```
-
-Servicio:
-
-```text
-ms-barriodigital-catalog
-```
-
-### Crews
-
-```text
-openapi/crews.openapi.yaml
-```
-
-Servicio:
-
-```text
-ms-barriodigital-crews
-```
-
-### Audit
-
-```text
-openapi/audit.openapi.yaml
-```
-
-Servicio:
-
-```text
-ms-barriodigital-audit
-```
-
-### Report
-
-```text
-openapi/report.openapi.yaml
-```
-
-Servicio:
-
-```text
-ms-barriodigital-report
-```
-
-### BFF
-
-```text
-openapi/bff.openapi.yaml
-```
-
-Servicio:
-
-```text
-ms-barriodigital-bff
-```
-
-## RabbitMQ
-
-Contrato:
-
-```text
-asyncapi/rabbitmq.asyncapi.yaml
-```
-
-Colas:
-
-```text
-q.cmd.notification
-q.cmd.crew
-```
-
-Productor:
-
-```text
-ms-barriodigital-requests
-```
-
-Consumidor:
-
-```text
-ms-barriodigital-notify
-```
-
-## Kafka
-
-Contrato:
-
-```text
-asyncapi/kafka.asyncapi.yaml
-```
-
-Tópico:
-
-```text
-requests.events
-```
-
-Productor:
-
-```text
-ms-barriodigital-requests
-```
-
-Consumidores:
-
-```text
-ms-barriodigital-audit
-ms-barriodigital-report
-```
-
-Consumer Groups:
-
-```text
-barriodigital-audit-group
-barriodigital-report-group
-```
-
-## Eventos
-
-```text
-REQUEST_CREATED
-REQUEST_ADMITTED
-REQUEST_RESOLVED
-REQUEST_REJECTED
-```
-
-## Versionamiento
-
-Las APIs utilizan:
-
-```text
-/api/v1
-```
-
-Versión inicial:
-
-```text
-1.0.0
-```
-
-## Flujo de trabajo
-
-```text
-Contrato
-   ↓
-Revisión
-   ↓
-Implementación
-   ↓
-Pruebas
-```
-
-Los cambios de integración deben reflejarse primero en este repositorio.
-
-## Estrategia Git
-
-```text
-main
-develop
-feature/*
-fix/*
-```
+RabbitMQ, Kafka, Audit y Notify no forman parte de la arquitectura local activa.
+No se publican contratos AsyncAPI operativos para ellos. La futura integración
+de notificaciones con AWS SQS/Lambda está propuesta, pero todavía no tiene
+contrato ni implementación en este repositorio.
 
 ## Estado
 
-✅ Contratos V1 definidos.
+Contratos OpenAPI para Requests, Catalog, Crews, Report y BFF. Deben mantenerse
+alineados con las rutas, roles, payloads y respuestas del código.
