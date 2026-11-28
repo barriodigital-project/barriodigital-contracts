@@ -630,8 +630,10 @@ components:
           format: uuid
         description:
           type: string
+          maxLength: 2000
         address:
           type: string
+          maxLength: 500
     Request:
       type: object
       properties:
